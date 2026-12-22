@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'controllers/cart_controller.dart';
 import 'database/footshop_db_helper.dart';
 import 'models/shoe_model.dart';
+import 'screens/line_screen.dart';
+import 'screens/look_screen.dart';
+import 'screens/pick_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/bag_bottom_sheet.dart';
 import 'widgets/footshop_app_bar.dart';
@@ -109,6 +112,49 @@ class _FootshopShellScreenState extends State<FootshopShellScreen> {
     );
   }
 
+  Future<void> _quickAddDefaultSize(ShoeModel shoe) async {
+    final shoeId = shoe.id;
+    if (shoeId == null) return;
+    await widget.cartController.addItem(shoeId: shoeId, size: '41');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppTheme.inkPrimary,
+          content: Text('Added ${shoe.name} (Size 41) to bag.'),
+          action: SnackBarAction(
+            label: 'VIEW BAG',
+            textColor: Colors.amberAccent,
+            onPressed: _openBag,
+          ),
+        ),
+      );
+  }
+
+  Widget _buildBody() {
+    return switch (_currentPage) {
+      FootshopPage.pick => PickScreen(
+          onShopShoe: _openQuickSheet,
+          onOpenLook: () => _goToPage(FootshopPage.look),
+        ),
+      FootshopPage.look => LookScreen(
+          onAddToBag: _quickAddDefaultSize,
+        ),
+      FootshopPage.line => LineScreen(
+          onViewDetails: _openQuickSheet,
+          onQuickAdd: _quickAddDefaultSize,
+        ),
+      _ => _StageTwoPreviewBody(
+          page: _currentPage,
+          shoesFuture: _shoesFuture,
+          onOpenQuickSheet: _openQuickSheet,
+          onNavigate: _goToPage,
+        ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = _currentPage == FootshopPage.pick;
@@ -127,12 +173,7 @@ class _FootshopShellScreenState extends State<FootshopShellScreen> {
         currentPage: _currentPage,
         onSelectPage: _goToPage,
       ),
-      body: _StageTwoPreviewBody(
-        page: _currentPage,
-        shoesFuture: _shoesFuture,
-        onOpenQuickSheet: _openQuickSheet,
-        onNavigate: _goToPage,
-      ),
+      body: _buildBody(),
     );
   }
 }
