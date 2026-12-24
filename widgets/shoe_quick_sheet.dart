@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../controllers/cart_controller.dart';
 import '../models/shoe_model.dart';
 import '../theme/app_theme.dart';
+import 'footshop_motion.dart';
+import 'shoe_3d_viewer.dart';
 
 /// BottomSheet xem nhanh sản phẩm, chọn size (`39`–`43`) và bấm `ADD TO BAG`.
 class ShoeQuickSheet extends StatefulWidget {
@@ -58,6 +60,12 @@ class _ShoeQuickSheetState extends State<ShoeQuickSheet> {
       );
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
+      ShoeboxDropOverlay.show(
+        context,
+        shoeName: widget.shoe.shortName,
+        imagePath: widget.shoe.imagePath,
+        accentColor: AppTheme.parseHex(widget.shoe.accentColor),
+      );
       Navigator.of(context).pop();
       messenger
         ..hideCurrentSnackBar()
@@ -136,43 +144,18 @@ class _ShoeQuickSheetState extends State<ShoeQuickSheet> {
               ],
             ),
             Container(
-              height: 190,
+              height: 220,
               decoration: BoxDecoration(
                 color: bgTint,
                 borderRadius: BorderRadius.circular(18),
               ),
-              padding: const EdgeInsets.all(14),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Bóng elip mềm vẽ bằng Flutter dưới đế giày
-                  Positioned(
-                    bottom: 20,
-                    child: Container(
-                      width: 175,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(99),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.16),
-                            blurRadius: 18,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Image.asset(
-                    shoe.imagePath,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      Icons.image_not_supported_outlined,
-                      size: 48,
-                      color: accent.withValues(alpha: 0.5),
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.all(10),
+              child: Shoe3DViewer(
+                key: ValueKey('sheet_3d_${shoe.slug}'),
+                modelPath: shoe.modelPath,
+                accentColor: accent,
+                darkSurface: false,
+                showControls: true,
               ),
             ),
             const SizedBox(height: 16),

@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Danh sách 7 trang chính của ứng dụng FOOTSHOP / ROOST.
+/// Danh sách 4 trang chính đang hoạt động của ứng dụng FOOTSHOP.
 ///
-/// Đã loại bỏ hoàn toàn trang `WALK` theo đúng `hệ thống.md`.
+/// Đã loại bỏ `WALK`, `LOOK`, `PORTRAITS`, và `ROOST`.
 enum FootshopPage {
   pick('PICK', 'Featured showcase'),
-  look('LOOK', '2D shoe layers'),
   line('LINE', 'Horizontal collection'),
   ball('BALL', 'Catalog & filters'),
-  portraits('PORTRAITS', 'Bird inspirations'),
-  stories('STORIES', 'Kept in a shoebox'),
-  roost('ROOST', 'Newsletter & hub');
+  stories('STORIES', 'Shoe notes & tips');
 
   const FootshopPage(this.label, this.subtitle);
   final String label;
@@ -25,7 +22,6 @@ class AppTheme {
   static const Color darkBg = Color(0xFF0E0E10);
   static const Color darkSurface = Color(0xFF1A1A1E);
   static const Color lightBg = Color(0xFFF6F6F4);
-  static const Color lookBg = Color(0xFFF7F7F5);
   static const Color surfaceWhite = Color(0xFFFFFFFF);
 
   // Chữ & đường viền
@@ -35,6 +31,37 @@ class AppTheme {
   static const Color accentCrimson = Color(0xFFE91E63);
 
   static const List<String> availableSizes = ['39', '40', '41', '42', '43'];
+  static const double desktopBreakpoint = 900.0;
+
+  static bool isDesktop(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= desktopBreakpoint;
+
+  /// Kiểu chữ condensed đậm nghiêng đồng bộ phong cách tạp chí streetwear trong video gốc.
+  static TextStyle displayStyle({
+    required double fontSize,
+    required Color color,
+    FontWeight fontWeight = FontWeight.w900,
+    FontStyle fontStyle = FontStyle.italic,
+    double letterSpacing = -0.4,
+    double height = 0.96,
+  }) {
+    return TextStyle(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      fontStyle: fontStyle,
+      letterSpacing: letterSpacing,
+      height: height,
+      color: color,
+      fontFamilyFallback: const [
+        'Barlow Condensed',
+        'Oswald',
+        'Bahnschrift Condensed',
+        'Arial Narrow',
+        'Impact',
+        'sans-serif-condensed',
+      ],
+    );
+  }
 
   /// Chuyển mã màu hex (`'#FF8F00'` hoặc `'FF8F00'`) thành [Color].
   static Color parseHex(String hex, {Color fallback = inkPrimary}) {

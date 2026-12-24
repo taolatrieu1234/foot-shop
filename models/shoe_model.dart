@@ -35,6 +35,9 @@ class ShoeModel {
   final bool isFeatured;
   final int stock;
 
+  /// Đường dẫn tới file mô hình 3D `.glb` tương ứng trong `assets/models/shoes/`.
+  String get modelPath => 'assets/models/shoes/$slug.glb';
+
   factory ShoeModel.fromMap(Map<String, Object?> map) {
     return ShoeModel(
       id: map['id'] as int?,

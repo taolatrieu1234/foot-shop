@@ -5,22 +5,59 @@ import '../models/cart_item_model.dart';
 import '../models/order_model.dart';
 import '../theme/app_theme.dart';
 
-/// Modal giỏ hàng `IN THE BAG` (cao ~85% màn hình) và luồng `CHECK OUT`.
+/// Modal giỏ hàng `IN THE BAG`:
+/// - **Desktop (`>= 900px`)**: trượt từ cạnh phải dạng side drawer rộng `400px`, cao 100%,
+///   làm mờ nhẹ nền phía sau giống video gốc (00:22–00:23).
+/// - **Mobile (`< 900px`)**: BottomSheet cao ~85% màn hình.
 class BagBottomSheet extends StatelessWidget {
   const BagBottomSheet({
     super.key,
     required this.cartController,
     this.onBrowseBall,
+    this.isDrawer = false,
   });
 
   final CartController cartController;
   final VoidCallback? onBrowseBall;
+  final bool isDrawer;
 
   static Future<void> show(
     BuildContext context, {
     required CartController cartController,
     VoidCallback? onBrowseBall,
   }) {
+    if (AppTheme.isDesktop(context)) {
+      return showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: 'Close bag',
+        barrierColor: Colors.black.withValues(alpha: 0.42),
+        transitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (dialogContext, _, _) => Align(
+          alignment: Alignment.centerRight,
+          child: Material(
+            color: Colors.transparent,
+            child: SizedBox(
+              width: 400,
+              height: double.infinity,
+              child: BagBottomSheet(
+                cartController: cartController,
+                onBrowseBall: onBrowseBall,
+                isDrawer: true,
+              ),
+            ),
+          ),
+        ),
+        transitionBuilder: (_, anim, _, child) => SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+          child: child,
+        ),
+      );
+    }
+
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -111,12 +148,23 @@ class BagBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: AppTheme.lightBg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: isDrawer
+            ? BorderRadius.zero
+            : const BorderRadius.vertical(top: Radius.circular(20)),
+        boxShadow: isDrawer
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.22),
+                  blurRadius: 28,
+                  offset: const Offset(-6, 0),
+                ),
+              ]
+            : null,
       ),
       child: SafeArea(
-        top: false,
+        top: isDrawer,
         child: ListenableBuilder(
           listenable: cartController,
           builder: (context, _) {
@@ -124,28 +172,29 @@ class BagBottomSheet extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 10),
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppTheme.borderColor,
-                      borderRadius: BorderRadius.circular(99),
+                if (!isDrawer) ...[
+                  const SizedBox(height: 10),
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppTheme.borderColor,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
                     ),
                   ),
-                ),
+                ],
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+                  padding: const EdgeInsets.fromLTRB(22, 16, 12, 14),
                   child: Row(
                     children: [
-                      const Text(
+                      Text(
                         'IN THE BAG',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.6,
+                        style: AppTheme.displayStyle(
+                          fontSize: 28,
                           color: AppTheme.inkPrimary,
+                          letterSpacing: -0.6,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -239,18 +288,27 @@ class BagBottomSheet extends StatelessWidget {
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(2),
                             ),
                           ),
                           child: Text(
                             cartController.isCheckingOut
                                 ? 'CHECKING OUT...'
                                 : 'CHECK OUT',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.0,
+                            style: AppTheme.displayStyle(
+                              fontSize: 16,
+                              color: Colors.white,
+                              letterSpacing: 1.2,
                             ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'This is a demo shop. Nothing is charged and nothing ships.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppTheme.inkSecondary,
                           ),
                         ),
                       ],
@@ -343,7 +401,7 @@ class _BagItemTile extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppTheme.surfaceWhite,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: AppTheme.borderColor),
       ),
       child: Row(
@@ -353,8 +411,8 @@ class _BagItemTile extends StatelessWidget {
             height: 78,
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: AppTheme.lightBg,
-              borderRadius: BorderRadius.circular(12),
+              color: const Color(0xFFF0F0EE),
+              borderRadius: BorderRadius.circular(2),
             ),
             child: Image.asset(
               item.imagePath,

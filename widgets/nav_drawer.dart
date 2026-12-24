@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Menu ngăn kéo chuyển giữa 7 trang chính (`PICK`, `LOOK`, `LINE`, `BALL`,
-/// `PORTRAITS`, `STORIES`, `ROOST`). Không có trang `WALK`.
+/// Menu ngăn kéo chuyển giữa 4 trang chính (`PICK`, `LINE`, `BALL`, `STORIES`).
+/// Đã loại bỏ `WALK`, `LOOK`, `PORTRAITS`, và `ROOST`.
 class NavDrawer extends StatelessWidget {
   const NavDrawer({
     super.key,
@@ -17,12 +17,9 @@ class NavDrawer extends StatelessWidget {
   IconData _iconFor(FootshopPage page) {
     return switch (page) {
       FootshopPage.pick => Icons.auto_awesome_outlined,
-      FootshopPage.look => Icons.layers_outlined,
       FootshopPage.line => Icons.view_carousel_outlined,
       FootshopPage.ball => Icons.grid_view_rounded,
-      FootshopPage.portraits => Icons.photo_library_outlined,
       FootshopPage.stories => Icons.menu_book_outlined,
-      FootshopPage.roost => Icons.mail_outline_rounded,
     };
   }
 
@@ -132,7 +129,7 @@ class NavDrawer extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.all(16),
               child: Text(
-                '7 pages · Local SQLite · Static images only',
+                '4 pages · Local SQLite · 3D Showcase',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 11,

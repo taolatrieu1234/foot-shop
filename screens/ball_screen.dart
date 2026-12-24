@@ -4,10 +4,8 @@ import '../database/footshop_db_helper.dart';
 import '../models/shoe_model.dart';
 import '../theme/app_theme.dart';
 
-/// Màn hình `BALL` — Danh sách giày phẳng 2D (`GridView.builder` 2 cột).
-///
-/// Đã đơn giản hóa từ khối cầu 3D sang lưới sản phẩm phẳng dễ thao tác, tích hợp
-/// tìm kiếm SQL parameterized (`LIKE ?`) và lọc nhanh theo `High` / `Low` / `Boots`.
+/// Màn hình `BALL` — Danh sách giày phẳng 2D (`GridView.builder` 2 cột) phong cách
+/// studio tối giản giống phân đoạn lưới phẳng trong video (00:30–00:34), không dùng khối cầu 3D.
 class BallScreen extends StatefulWidget {
   const BallScreen({
     super.key,
@@ -35,6 +33,7 @@ class _BallScreenState extends State<BallScreen> {
   late String _selectedCategory;
   List<ShoeModel> _shoes = const [];
   bool _isLoading = false;
+  int _animGeneration = 0;
 
   @override
   void initState() {
@@ -76,7 +75,10 @@ class _BallScreenState extends State<BallScreen> {
             shoe.subtitle.toLowerCase().contains(q);
         return matchCat && matchKeyword;
       }).toList();
-      setState(() => _shoes = filtered);
+      setState(() {
+        _shoes = filtered;
+        _animGeneration++;
+      });
       return;
     }
 
@@ -87,7 +89,10 @@ class _BallScreenState extends State<BallScreen> {
         category: category,
       );
       if (!mounted) return;
-      setState(() => _shoes = result);
+      setState(() {
+        _shoes = result;
+        _animGeneration++;
+      });
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -98,19 +103,22 @@ class _BallScreenState extends State<BallScreen> {
     return ColoredBox(
       color: AppTheme.lightBg,
       child: SafeArea(
+        top: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
                   const Text(
                     'ALL BIRDS',
                     style: TextStyle(
-                      fontSize: 28,
+                      fontSize: 30,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: -0.8,
+                      letterSpacing: -1.0,
                       color: AppTheme.inkPrimary,
                     ),
                   ),
@@ -118,8 +126,8 @@ class _BallScreenState extends State<BallScreen> {
                   Text(
                     '${_shoes.length} ${_shoes.length == 1 ? 'pair' : 'pairs'}',
                     style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
                       color: AppTheme.inkSecondary,
                     ),
                   ),
@@ -127,16 +135,20 @@ class _BallScreenState extends State<BallScreen> {
               ),
             ),
 
-            // Thanh tìm kiếm theo tên giày / loài chim
+            // Thanh tìm kiếm dạng pill tối giản
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: TextField(
                 key: const Key('ball_search_field'),
                 controller: _searchController,
                 onChanged: (_) => _loadShoes(),
                 decoration: InputDecoration(
                   hintText: 'Search shoes or birds...',
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintStyle: const TextStyle(
+                    fontSize: 13.5,
+                    color: AppTheme.inkSecondary,
+                  ),
+                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
                   suffixIcon: _searchController.text.isEmpty
                       ? null
                       : IconButton(
@@ -149,17 +161,17 @@ class _BallScreenState extends State<BallScreen> {
                         ),
                   filled: true,
                   fillColor: AppTheme.surfaceWhite,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppTheme.borderColor),
+                    borderRadius: BorderRadius.circular(99),
+                    borderSide: BorderSide.none,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(99),
                     borderSide: const BorderSide(color: AppTheme.borderColor),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(99),
                     borderSide: const BorderSide(
                       color: AppTheme.inkPrimary,
                       width: 1.5,
@@ -169,19 +181,20 @@ class _BallScreenState extends State<BallScreen> {
               ),
             ),
 
-            // Thanh lọc phân loại (All / High / Low / Boots)
+            // Dãy lọc phân loại (All / High / Low / Boots)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
               child: Row(
                 children: _categories.map((cat) {
                   final selected = cat == _selectedCategory;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(cat == 'All' ? 'All' : cat),
+                      label: Text(cat),
                       selected: selected,
                       showCheckmark: false,
+                      shape: const StadiumBorder(),
                       onSelected: (_) {
                         setState(() => _selectedCategory = cat);
                         _loadShoes();
@@ -194,6 +207,7 @@ class _BallScreenState extends State<BallScreen> {
                             : AppTheme.borderColor,
                       ),
                       labelStyle: TextStyle(
+                        fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: selected ? Colors.white : AppTheme.inkPrimary,
                       ),
@@ -203,7 +217,7 @@ class _BallScreenState extends State<BallScreen> {
               ),
             ),
 
-            // Lưới sản phẩm phẳng 2 cột
+            // Lưới giày phẳng 2D kiểu gallery thoáng sạch (00:30-00:34)
             Expanded(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
@@ -214,18 +228,18 @@ class _BallScreenState extends State<BallScreen> {
                             children: [
                               const Icon(
                                 Icons.search_off_rounded,
-                                size: 48,
+                                size: 46,
                                 color: AppTheme.inkSecondary,
                               ),
                               const SizedBox(height: 8),
                               const Text(
                                 'No shoes match your filter.',
                                 style: TextStyle(
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                   color: AppTheme.inkPrimary,
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
                               TextButton(
                                 onPressed: () {
                                   _searchController.clear();
@@ -238,17 +252,21 @@ class _BallScreenState extends State<BallScreen> {
                           ),
                         )
                       : GridView.builder(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                          padding: const EdgeInsets.fromLTRB(18, 6, 18, 22),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 0.78,
+                            mainAxisSpacing: 16,
+                            crossAxisSpacing: 14,
+                            childAspectRatio: 0.80,
                           ),
                           itemCount: _shoes.length,
-                          itemBuilder: (context, index) => _BallShoeCard(
+                          itemBuilder: (context, index) => _BallStudioShoeCard(
+                            key: ValueKey(
+                              'ball_${_animGeneration}_${_shoes[index].slug}',
+                            ),
                             shoe: _shoes[index],
+                            index: index,
                             onTap: () => widget.onSelectShoe(_shoes[index]),
                             onQuickAdd: () => widget.onQuickAdd(_shoes[index]),
                           ),
@@ -261,131 +279,175 @@ class _BallScreenState extends State<BallScreen> {
   }
 }
 
-class _BallShoeCard extends StatelessWidget {
-  const _BallShoeCard({
+class _BallStudioShoeCard extends StatefulWidget {
+  const _BallStudioShoeCard({
+    super.key,
     required this.shoe,
+    required this.index,
     required this.onTap,
     required this.onQuickAdd,
   });
 
   final ShoeModel shoe;
+  final int index;
   final VoidCallback onTap;
   final VoidCallback onQuickAdd;
 
   @override
-  Widget build(BuildContext context) {
-    final bgTint = AppTheme.parseHex(shoe.bgColor, fallback: AppTheme.lightBg);
-    final accent = AppTheme.parseHex(shoe.accentColor);
+  State<_BallStudioShoeCard> createState() => _BallStudioShoeCardState();
+}
 
-    return Material(
-      color: AppTheme.surfaceWhite,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppTheme.borderColor),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: bgTint,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.all(8),
+class _BallStudioShoeCardState extends State<_BallStudioShoeCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final shoe = widget.shoe;
+    final accent = AppTheme.parseHex(shoe.accentColor);
+    final delayMs = (widget.index * 55).clamp(0, 320);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: Duration(milliseconds: 360 + delayMs),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, 18 * (1.0 - value)),
+          child: child,
+        ),
+      ),
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) {
+          setState(() => _pressed = false);
+          widget.onTap();
+        },
+        onTapCancel: () => setState(() => _pressed = false),
+        child: AnimatedScale(
+          scale: _pressed ? 0.94 : 1.0,
+          duration: const Duration(milliseconds: 140),
+          curve: Curves.easeOutCubic,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            decoration: BoxDecoration(
+              color: AppTheme.surfaceWhite,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      shoe.category.toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                        color: AppTheme.inkSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                Expanded(
                   child: Stack(
+                    alignment: Alignment.center,
                     children: [
+                      // Bóng sàn elip mềm dưới gầm giày giống ảnh studio 00:30
                       Positioned(
-                        left: 0,
-                        top: 0,
+                        bottom: 8,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
+                          width: 94,
+                          height: 12,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Text(
-                            shoe.category,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: accent,
-                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.14),
+                                blurRadius: 12,
+                                spreadRadius: 1,
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      Center(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 10),
-                          child: Image.asset(
-                            shoe.imagePath,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => Icon(
-                              Icons.directions_run_rounded,
-                              size: 40,
-                              color: accent.withValues(alpha: 0.6),
-                            ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Image.asset(
+                          shoe.imagePath,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => Icon(
+                            Icons.directions_run_rounded,
+                            size: 42,
+                            color: accent.withValues(alpha: 0.6),
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                shoe.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w900,
-                  color: AppTheme.inkPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Text(
-                    AppTheme.formatPrice(shoe.price),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.inkSecondary,
-                    ),
-                  ),
-                  const Spacer(),
-                  Material(
+                Text(
+                  shoe.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.2,
                     color: AppTheme.inkPrimary,
-                    borderRadius: BorderRadius.circular(10),
-                    child: InkWell(
-                      key: Key('ball_add_${shoe.slug}'),
-                      onTap: onQuickAdd,
-                      borderRadius: BorderRadius.circular(10),
-                      child: const SizedBox(
-                        width: 30,
-                        height: 30,
-                        child: Icon(
-                          Icons.add_rounded,
-                          color: Colors.white,
-                          size: 18,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Text(
+                      AppTheme.formatPrice(shoe.price),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.inkSecondary,
+                      ),
+                    ),
+                    const Spacer(),
+                    Material(
+                      color: AppTheme.inkPrimary,
+                      borderRadius: BorderRadius.circular(99),
+                      child: InkWell(
+                        key: Key('ball_add_${shoe.slug}'),
+                        onTap: widget.onQuickAdd,
+                        borderRadius: BorderRadius.circular(99),
+                        child: const SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: Icon(
+                            Icons.add_rounded,
+                            color: Colors.white,
+                            size: 17,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
