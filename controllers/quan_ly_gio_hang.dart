@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-import '../database/footshop_db_helper.dart';
-import '../models/cart_item_model.dart';
-import '../models/order_model.dart';
+import '../database/co_so_du_lieu.dart';
+import '../models/mon_gio_hang.dart';
+import '../models/don_hang.dart';
 
 /// Quản lý trạng thái giỏ hàng dùng chung toàn app và đồng bộ trực tiếp với SQLite.
 ///
@@ -10,10 +10,7 @@ import '../models/order_model.dart';
 /// danh sách thực tế từ DB rồi mới gọi `notifyListeners()` để mọi widget (Badge,
 /// BagBottomSheet) luôn khớp với dữ liệu lưu cục bộ.
 class CartController extends ChangeNotifier {
-  CartController({FootshopDbHelper? dbHelper})
-      : _db = dbHelper ?? FootshopDbHelper.instance;
-
-  final FootshopDbHelper _db;
+  final FootshopDbHelper _db = FootshopDbHelper.instance;
 
   List<CartItemModel> _items = const [];
   bool _isLoading = false;
@@ -74,12 +71,22 @@ class CartController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Đặt hàng nguyên tử thông qua `db.transaction`.
-  Future<OrderModel> checkout() async {
+  /// Đặt hàng nguyên tử qua `db.transaction` sau khi khách hoàn tất chuyển khoản demo.
+  Future<OrderModel> checkout({
+    required String customerName,
+    required String customerPhone,
+    required String shippingAddress,
+    String note = '',
+  }) async {
     _isCheckingOut = true;
     notifyListeners();
     try {
-      final order = await _db.checkout();
+      final order = await _db.checkout(
+        customerName: customerName,
+        customerPhone: customerPhone,
+        shippingAddress: shippingAddress,
+        note: note,
+      );
       _items = const [];
       return order;
     } finally {

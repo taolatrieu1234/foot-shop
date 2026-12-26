@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/cart_controller.dart';
-import '../models/shoe_model.dart';
-import '../theme/app_theme.dart';
-import 'footshop_motion.dart';
-import 'shoe_3d_viewer.dart';
+import '../controllers/quan_ly_gio_hang.dart';
+import '../models/giay.dart';
+import '../theme/giao_dien_chung.dart';
+import 'hieu_ung_va_logo.dart';
+import 'xem_giay_3d.dart';
 
 /// BottomSheet xem nhanh sản phẩm, chọn size (`39`–`43`) và bấm `ADD TO BAG`.
 class ShoeQuickSheet extends StatefulWidget {
@@ -60,6 +60,7 @@ class _ShoeQuickSheetState extends State<ShoeQuickSheet> {
       );
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
+      //
       ShoeboxDropOverlay.show(
         context,
         shoeName: widget.shoe.shortName,
@@ -74,12 +75,12 @@ class _ShoeQuickSheetState extends State<ShoeQuickSheet> {
             behavior: SnackBarBehavior.floating,
             backgroundColor: AppTheme.inkPrimary,
             content: Text(
-              'Added ${widget.shoe.name} (Size $_selectedSize) to bag.',
+              'Đã thêm ${widget.shoe.name} (Size $_selectedSize) vào giỏ hàng.',
             ),
             action: widget.onOpenBag == null
                 ? null
                 : SnackBarAction(
-                    label: 'VIEW BAG',
+                    label: 'XEM GIỎ',
                     textColor: Colors.amberAccent,
                     onPressed: widget.onOpenBag!,
                   ),
@@ -126,7 +127,7 @@ class _ShoeQuickSheetState extends State<ShoeQuickSheet> {
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
-                    shoe.category.toUpperCase(),
+                    AppTheme.categoryLabel(shoe.category).toUpperCase(),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -137,7 +138,7 @@ class _ShoeQuickSheetState extends State<ShoeQuickSheet> {
                 ),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: 'Đóng',
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -210,7 +211,7 @@ class _ShoeQuickSheetState extends State<ShoeQuickSheet> {
             ),
             const SizedBox(height: 18),
             const Text(
-              'SELECT SIZE (EU)',
+              'CHỌN SIZE (EU)',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
@@ -254,7 +255,9 @@ class _ShoeQuickSheetState extends State<ShoeQuickSheet> {
                 ),
               ),
               child: Text(
-                _isAdding ? 'ADDING...' : 'ADD TO BAG — SIZE $_selectedSize',
+                _isAdding
+                    ? 'ĐANG THÊM...'
+                    : 'THÊM VÀO GIỎ — SIZE $_selectedSize',
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w900,

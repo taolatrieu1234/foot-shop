@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/cart_controller.dart';
-import '../models/cart_item_model.dart';
-import '../models/order_model.dart';
-import '../theme/app_theme.dart';
+import '../controllers/quan_ly_gio_hang.dart';
+import '../models/mon_gio_hang.dart';
+import '../theme/giao_dien_chung.dart';
+import 'thanh_toan.dart';
 
 /// Modal giỏ hàng `IN THE BAG`:
 /// - **Desktop (`>= 900px`)**: trượt từ cạnh phải dạng side drawer rộng `400px`, cao 100%,
@@ -30,7 +30,7 @@ class BagBottomSheet extends StatelessWidget {
       return showGeneralDialog<void>(
         context: context,
         barrierDismissible: true,
-        barrierLabel: 'Close bag',
+        barrierLabel: 'Đóng giỏ hàng',
         barrierColor: Colors.black.withValues(alpha: 0.42),
         transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (dialogContext, _, _) => Align(
@@ -72,77 +72,8 @@ class BagBottomSheet extends StatelessWidget {
     );
   }
 
-  Future<void> _handleCheckout(BuildContext context) async {
-    final navigator = Navigator.of(context);
-    final rootContext = navigator.context;
-    final messenger = ScaffoldMessenger.of(context);
-
-    try {
-      final OrderModel order = await cartController.checkout();
-      if (!context.mounted) return;
-      navigator.pop();
-      await showDialog<void>(
-        context: rootContext,
-        builder: (dialogContext) => AlertDialog(
-          backgroundColor: AppTheme.surfaceWhite,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          icon: const Icon(
-            Icons.check_circle_rounded,
-            color: Color(0xFF2E7D32),
-            size: 44,
-          ),
-          title: const Text(
-            'ORDER CONFIRMED',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.4,
-            ),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Order #${order.id}',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.inkPrimary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${order.itemCount} item(s) · ${AppTheme.formatPrice(order.totalAmount)}',
-                style: const TextStyle(color: AppTheme.inkSecondary),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Status: ${order.status}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF2E7D32),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.inkPrimary,
-              ),
-              child: const Text('DONE'),
-            ),
-          ],
-        ),
-      );
-    } on StateError catch (e) {
-      if (!context.mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
-    }
+  Future<void> _handleCheckout(BuildContext context) {
+    return CheckoutFlow.start(context, cartController: cartController);
   }
 
   @override
@@ -190,7 +121,7 @@ class BagBottomSheet extends StatelessWidget {
                   child: Row(
                     children: [
                       Text(
-                        'IN THE BAG',
+                        'GIỎ HÀNG',
                         style: AppTheme.displayStyle(
                           fontSize: 28,
                           color: AppTheme.inkPrimary,
@@ -218,7 +149,7 @@ class BagBottomSheet extends StatelessWidget {
                       ),
                       const Spacer(),
                       IconButton(
-                        tooltip: 'Close bag',
+                        tooltip: 'Đóng giỏ hàng',
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.close_rounded),
                       ),
@@ -258,7 +189,7 @@ class BagBottomSheet extends StatelessWidget {
                         Row(
                           children: [
                             const Text(
-                              'Total',
+                              'Tổng cộng',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -293,8 +224,8 @@ class BagBottomSheet extends StatelessWidget {
                           ),
                           child: Text(
                             cartController.isCheckingOut
-                                ? 'CHECKING OUT...'
-                                : 'CHECK OUT',
+                                ? 'ĐANG XỬ LÝ...'
+                                : 'THANH TOÁN',
                             style: AppTheme.displayStyle(
                               fontSize: 16,
                               color: Colors.white,
@@ -304,7 +235,7 @@ class BagBottomSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         const Text(
-                          'This is a demo shop. Nothing is charged and nothing ships.',
+                          'Đây là cửa hàng demo. Không trừ tiền thật và không giao hàng.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 11,
@@ -343,7 +274,7 @@ class _EmptyBagView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Your bag is empty.',
+              'Giỏ hàng đang trống.',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
@@ -352,7 +283,7 @@ class _EmptyBagView extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Pick a pair from BALL to get started.',
+              'Chọn một đôi từ mục DANH MỤC để bắt đầu.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppTheme.inkSecondary),
             ),
@@ -371,7 +302,7 @@ class _EmptyBagView extends StatelessWidget {
                 ),
               ),
               child: const Text(
-                'BROWSE BALL',
+                'XEM DANH MỤC',
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
@@ -444,7 +375,7 @@ class _BagItemTile extends StatelessWidget {
                     ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      tooltip: 'Remove item',
+                      tooltip: 'Xóa sản phẩm',
                       onPressed: itemId == null
                           ? null
                           : () => cartController.removeItem(itemId),
@@ -468,7 +399,7 @@ class _BagItemTile extends StatelessWidget {
                   children: [
                     _QtyButton(
                       icon: Icons.remove_rounded,
-                      tooltip: 'Decrease quantity',
+                      tooltip: 'Giảm số lượng',
                       onTap: itemId == null
                           ? null
                           : () => cartController.updateQuantity(
@@ -490,7 +421,7 @@ class _BagItemTile extends StatelessWidget {
                     ),
                     _QtyButton(
                       icon: Icons.add_rounded,
-                      tooltip: 'Increase quantity',
+                      tooltip: 'Tăng số lượng',
                       onTap: itemId == null
                           ? null
                           : () => cartController.updateQuantity(

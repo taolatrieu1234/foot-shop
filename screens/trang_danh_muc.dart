@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../database/footshop_db_helper.dart';
-import '../models/shoe_model.dart';
-import '../theme/app_theme.dart';
+import '../database/co_so_du_lieu.dart';
+import '../models/danh_muc.dart';
+import '../models/giay.dart';
+import '../theme/giao_dien_chung.dart';
 
 /// Màn hình `BALL` — Danh sách giày phẳng 2D (`GridView.builder` 2 cột) phong cách
 /// studio tối giản giống phân đoạn lưới phẳng trong video (00:30–00:34), không dùng khối cầu 3D.
@@ -12,25 +13,26 @@ class BallScreen extends StatefulWidget {
     required this.onSelectShoe,
     required this.onQuickAdd,
     this.initialCategory = 'All',
-    this.initialShoes,
   });
 
   final ValueChanged<ShoeModel> onSelectShoe;
   final ValueChanged<ShoeModel> onQuickAdd;
   final String initialCategory;
 
-  /// Cho phép truyền danh sách giả lập khi chạy widget test.
-  final List<ShoeModel>? initialShoes;
-
   @override
   State<BallScreen> createState() => _BallScreenState();
 }
 
 class _BallScreenState extends State<BallScreen> {
-  static const List<String> _categories = ['All', 'High', 'Low', 'Boots'];
+  static const List<CategoryModel> _fallbackCategories = [
+    CategoryModel(code: 'High', name: 'Cổ cao', sortOrder: 1),
+    CategoryModel(code: 'Low', name: 'Cổ thấp', sortOrder: 2),
+    CategoryModel(code: 'Boots', name: 'Bốt', sortOrder: 3),
+  ];
 
   late final TextEditingController _searchController;
   late String _selectedCategory;
+  List<CategoryModel> _categories = _fallbackCategories;
   List<ShoeModel> _shoes = const [];
   bool _isLoading = false;
   int _animGeneration = 0;
@@ -39,20 +41,29 @@ class _BallScreenState extends State<BallScreen> {
   void initState() {
     super.initState();
     _searchController = TextEditingController();
-    _selectedCategory = _categories.contains(widget.initialCategory)
-        ? widget.initialCategory
-        : 'All';
+    _selectedCategory = widget.initialCategory.isEmpty
+        ? 'All'
+        : widget.initialCategory;
     _loadShoes();
   }
 
   @override
   void didUpdateWidget(covariant BallScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialCategory != widget.initialCategory &&
-        _categories.contains(widget.initialCategory)) {
-      _selectedCategory = widget.initialCategory;
+    if (oldWidget.initialCategory != widget.initialCategory) {
+      _selectedCategory = widget.initialCategory.isEmpty
+          ? 'All'
+          : widget.initialCategory;
       _loadShoes();
     }
+  }
+
+  String _categoryLabel(String code) {
+    if (code == 'All') return 'Tất cả';
+    for (final cat in _categories) {
+      if (cat.code == code) return cat.name;
+    }
+    return AppTheme.categoryLabel(code);
   }
 
   @override
@@ -63,33 +74,21 @@ class _BallScreenState extends State<BallScreen> {
 
   Future<void> _loadShoes() async {
     final keyword = _searchController.text.trim();
-    final category = _selectedCategory == 'All' ? null : _selectedCategory;
-
-    if (widget.initialShoes != null) {
-      final q = keyword.toLowerCase();
-      final filtered = widget.initialShoes!.where((shoe) {
-        final matchCat = category == null || shoe.category == category;
-        final matchKeyword = q.isEmpty ||
-            shoe.name.toLowerCase().contains(q) ||
-            shoe.shortName.toLowerCase().contains(q) ||
-            shoe.subtitle.toLowerCase().contains(q);
-        return matchCat && matchKeyword;
-      }).toList();
-      setState(() {
-        _shoes = filtered;
-        _animGeneration++;
-      });
-      return;
-    }
 
     setState(() => _isLoading = true);
     try {
+      final categories = await FootshopDbHelper.instance.getCategories();
+      final validCodes = {'All', ...categories.map((c) => c.code)};
+      final safeSelected =
+          validCodes.contains(_selectedCategory) ? _selectedCategory : 'All';
       final result = await FootshopDbHelper.instance.getShoes(
         keyword: keyword,
-        category: category,
+        category: safeSelected == 'All' ? null : safeSelected,
       );
       if (!mounted) return;
       setState(() {
+        _categories = categories.isEmpty ? _fallbackCategories : categories;
+        _selectedCategory = safeSelected;
         _shoes = result;
         _animGeneration++;
       });
@@ -114,7 +113,7 @@ class _BallScreenState extends State<BallScreen> {
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   const Text(
-                    'ALL BIRDS',
+                    'TẤT CẢ GIÀY',
                     style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.w900,
@@ -124,7 +123,7 @@ class _BallScreenState extends State<BallScreen> {
                   ),
                   const Spacer(),
                   Text(
-                    '${_shoes.length} ${_shoes.length == 1 ? 'pair' : 'pairs'}',
+                    '${_shoes.length} đôi',
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,
@@ -143,7 +142,7 @@ class _BallScreenState extends State<BallScreen> {
                 controller: _searchController,
                 onChanged: (_) => _loadShoes(),
                 decoration: InputDecoration(
-                  hintText: 'Search shoes or birds...',
+                  hintText: 'Tìm theo tên giày...',
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: AppTheme.inkSecondary,
@@ -152,7 +151,7 @@ class _BallScreenState extends State<BallScreen> {
                   suffixIcon: _searchController.text.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear search',
+                          tooltip: 'Xóa tìm kiếm',
                           onPressed: () {
                             _searchController.clear();
                             _loadShoes();
@@ -181,17 +180,17 @@ class _BallScreenState extends State<BallScreen> {
               ),
             ),
 
-            // Dãy lọc phân loại (All / High / Low / Boots)
+            // Dãy lọc phân loại đọc động từ bảng `categories`
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
               child: Row(
-                children: _categories.map((cat) {
+                children: ['All', ..._categories.map((c) => c.code)].map((cat) {
                   final selected = cat == _selectedCategory;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(cat),
+                      label: Text(_categoryLabel(cat)),
                       selected: selected,
                       showCheckmark: false,
                       shape: const StadiumBorder(),
@@ -233,7 +232,7 @@ class _BallScreenState extends State<BallScreen> {
                               ),
                               const SizedBox(height: 8),
                               const Text(
-                                'No shoes match your filter.',
+                                'Không có giày phù hợp với bộ lọc.',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   color: AppTheme.inkPrimary,
@@ -246,7 +245,7 @@ class _BallScreenState extends State<BallScreen> {
                                   setState(() => _selectedCategory = 'All');
                                   _loadShoes();
                                 },
-                                child: const Text('Reset filters'),
+                                child: const Text('Đặt lại bộ lọc'),
                               ),
                             ],
                           ),
@@ -267,6 +266,7 @@ class _BallScreenState extends State<BallScreen> {
                             ),
                             shoe: _shoes[index],
                             index: index,
+                            categoryLabel: _categoryLabel(_shoes[index].category),
                             onTap: () => widget.onSelectShoe(_shoes[index]),
                             onQuickAdd: () => widget.onQuickAdd(_shoes[index]),
                           ),
@@ -284,12 +284,14 @@ class _BallStudioShoeCard extends StatefulWidget {
     super.key,
     required this.shoe,
     required this.index,
+    required this.categoryLabel,
     required this.onTap,
     required this.onQuickAdd,
   });
 
   final ShoeModel shoe;
   final int index;
+  final String categoryLabel;
   final VoidCallback onTap;
   final VoidCallback onQuickAdd;
 
@@ -356,7 +358,7 @@ class _BallStudioShoeCardState extends State<_BallStudioShoeCard> {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      shoe.category.toUpperCase(),
+                      widget.categoryLabel.toUpperCase(),
                       style: const TextStyle(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,

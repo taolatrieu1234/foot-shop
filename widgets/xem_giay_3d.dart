@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 
-import 'footshop_motion.dart';
-
 /// Widget hiển thị thuần mô hình giày 3D `.glb` xoay tương tác 360° bằng
 /// `flutter_3d_controller` (hỗ trợ Android, iOS, macOS, Web, Windows).
 ///
-/// - Không dùng ảnh 2D làm nền chờ hay chuyển đổi 2D: hiển thị vòng xoay tải
-///   trong lúc file `.glb` khởi tạo, và hiện nút thử lại nếu tải lỗi.
-/// - Trong môi trường widget test (`isFootshopTestEnv`), render icon 3D tĩnh
-///   để tránh tạo WebView/platform view giúp `pumpAndSettle()` ổn định.
+/// Không dùng ảnh 2D làm nền chờ hay chuyển đổi 2D: hiển thị vòng xoay tải
+/// trong lúc file `.glb` khởi tạo, và hiện nút thử lại nếu tải lỗi.
 class Shoe3DViewer extends StatefulWidget {
   const Shoe3DViewer({
     super.key,
@@ -58,12 +54,14 @@ class _Shoe3DViewerState extends State<Shoe3DViewer> {
       _isLoaded = false;
       _hasError = false;
       _isAutoRotating = widget.autoRotate;
-    } else if (oldWidget.autoRotate != widget.autoRotate && _isLoaded) {
+    } else if (oldWidget.autoRotate != widget.autoRotate) {
       _isAutoRotating = widget.autoRotate;
-      if (_isAutoRotating) {
-        _controller.startRotation(rotationSpeed: 18);
-      } else {
-        _controller.pauseRotation();
+      if (_isLoaded) {
+        if (_isAutoRotating) {
+          _controller.startRotation(rotationSpeed: 18);
+        } else {
+          _controller.pauseRotation();
+        }
       }
     }
   }
@@ -90,20 +88,6 @@ class _Shoe3DViewerState extends State<Shoe3DViewer> {
 
   @override
   Widget build(BuildContext context) {
-    if (isFootshopTestEnv) {
-      return SizedBox(
-        width: widget.width,
-        height: widget.height,
-        child: Center(
-          child: Icon(
-            Icons.view_in_ar_rounded,
-            size: 64,
-            color: widget.accentColor.withValues(alpha: 0.75),
-          ),
-        ),
-      );
-    }
-
     final badgeBg = widget.darkSurface
         ? Colors.black.withValues(alpha: 0.48)
         : Colors.white.withValues(alpha: 0.88);
@@ -177,7 +161,7 @@ class _Shoe3DViewerState extends State<Shoe3DViewer> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '3D unavailable',
+                  'Không tải được 3D',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -186,9 +170,9 @@ class _Shoe3DViewerState extends State<Shoe3DViewer> {
                 ),
                 const SizedBox(height: 8),
                 _ControlPill(
-                  label: 'Retry',
+                  label: 'Thử lại',
                   icon: Icons.refresh_rounded,
-                  tooltip: 'Retry loading 3D',
+                  tooltip: 'Thử tải lại 3D',
                   bg: badgeBg,
                   fg: widget.accentColor,
                   border: badgeBorder,
@@ -206,7 +190,7 @@ class _Shoe3DViewerState extends State<Shoe3DViewer> {
                 icon: _isAutoRotating
                     ? Icons.pause_rounded
                     : Icons.sync_rounded,
-                tooltip: _isAutoRotating ? 'Pause spin' : 'Auto spin',
+                tooltip: _isAutoRotating ? 'Tạm dừng xoay' : 'Tự động xoay',
                 bg: badgeBg,
                 fg: _isAutoRotating ? widget.accentColor : badgeFg,
                 border: badgeBorder,

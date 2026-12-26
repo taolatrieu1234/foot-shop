@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../database/footshop_db_helper.dart';
-import '../models/shoe_model.dart';
-import '../theme/app_theme.dart';
-import '../widgets/line_disc_3d_viewer.dart';
-import '../widgets/shoe_3d_viewer.dart';
+import '../database/co_so_du_lieu.dart';
+import '../models/giay.dart';
+import '../theme/giao_dien_chung.dart';
+import '../widgets/dia_xoay_3d.dart';
+import '../widgets/xem_giay_3d.dart';
 
 /// Màn hình `LINE` — Carousel ngang nền trắng tinh giống video gốc (00:14–00:21):
 /// - Chữ tên giày condensed khổng lồ chạy parallax kín phía sau đôi giày.
@@ -16,15 +16,11 @@ class LineScreen extends StatefulWidget {
     required this.onViewDetails,
     required this.onQuickAdd,
     this.onQuickAddWithSize,
-    this.initialShoes,
   });
 
   final ValueChanged<ShoeModel> onViewDetails;
   final ValueChanged<ShoeModel> onQuickAdd;
   final void Function(ShoeModel shoe, String size)? onQuickAddWithSize;
-
-  /// Cho phép truyền danh sách giả lập khi chạy widget test.
-  final List<ShoeModel>? initialShoes;
 
   @override
   State<LineScreen> createState() => _LineScreenState();
@@ -43,9 +39,7 @@ class _LineScreenState extends State<LineScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialShoes == null) {
-      _shoesFuture = FootshopDbHelper.instance.getShoes();
-    }
+    _shoesFuture = FootshopDbHelper.instance.getShoes();
   }
 
   void _ensureController(bool isDesktop) {
@@ -99,9 +93,6 @@ class _LineScreenState extends State<LineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.initialShoes != null) {
-      return _buildContent(widget.initialShoes!);
-    }
     return FutureBuilder<List<ShoeModel>>(
       future: _shoesFuture,
       builder: (context, snapshot) {
@@ -113,7 +104,7 @@ class _LineScreenState extends State<LineScreen> {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'Failed to load collection:\n${snapshot.error}',
+                'Không tải được bộ sưu tập:\n${snapshot.error}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppTheme.inkSecondary),
               ),
@@ -130,7 +121,7 @@ class _LineScreenState extends State<LineScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          tooltip: 'Previous shoe',
+          tooltip: 'Giày trước',
           visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -162,7 +153,7 @@ class _LineScreenState extends State<LineScreen> {
           );
         }),
         IconButton(
-          tooltip: 'Next shoe',
+          tooltip: 'Giày tiếp theo',
           visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -188,7 +179,7 @@ class _LineScreenState extends State<LineScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Tooltip(
-              message: 'Select size $size',
+              message: 'Chọn size $size',
               child: InkWell(
                 borderRadius: BorderRadius.circular(99),
                 onTap: () => setState(() {
@@ -234,7 +225,7 @@ class _LineScreenState extends State<LineScreen> {
     if (shoes.isEmpty) {
       return const Center(
         child: Text(
-          'No shoes found in SQLite.',
+          'Không tìm thấy giày trong dữ liệu.',
           style: TextStyle(color: AppTheme.inkSecondary),
         ),
       );
@@ -377,6 +368,7 @@ class _LineScreenState extends State<LineScreen> {
                                                   accentColor: shoeAccent,
                                                   width: stageW,
                                                   height: isDesktop ? 255 : 206,
+                                                  autoRotate: true,
                                                   enableTouch: isActive,
                                                   darkSurface: false,
                                                   showControls: isActive,
@@ -460,7 +452,7 @@ class _LineScreenState extends State<LineScreen> {
                 ),
                 const SizedBox(height: 2),
                 const Text(
-                  'Pick your size, then tap Add to Bag.',
+                  'Chọn size trước, sau đó bấm Thêm vào giỏ.',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppTheme.inkSecondary,
@@ -509,7 +501,7 @@ class _LineScreenState extends State<LineScreen> {
                       ),
                     ),
                     child: const Text(
-                      'View Details',
+                      'Xem chi tiết',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
@@ -533,7 +525,7 @@ class _LineScreenState extends State<LineScreen> {
                       ),
                     ),
                     child: const Text(
-                      'Add to Bag',
+                      'Thêm vào giỏ',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
@@ -599,7 +591,7 @@ class _LineScreenState extends State<LineScreen> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Pick your size, then tap Add to Bag.',
+            'Chọn size trước, sau đó bấm Thêm vào giỏ.',
             style: TextStyle(fontSize: 11.5, color: AppTheme.inkSecondary),
           ),
           const SizedBox(height: 10),
@@ -626,7 +618,7 @@ class _LineScreenState extends State<LineScreen> {
                     ),
                   ),
                   child: const Text(
-                    'View Details',
+                    'Xem chi tiết',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -645,7 +637,7 @@ class _LineScreenState extends State<LineScreen> {
                     ),
                   ),
                   child: const Text(
-                    'Add to Bag',
+                    'Thêm vào giỏ',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),

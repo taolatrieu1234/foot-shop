@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../database/footshop_db_helper.dart';
-import '../models/shoe_model.dart';
-import '../theme/app_theme.dart';
-import '../widgets/footshop_motion.dart';
-import '../widgets/shoe_3d_viewer.dart';
+import '../database/co_so_du_lieu.dart';
+import '../models/giay.dart';
+import '../theme/giao_dien_chung.dart';
+import '../widgets/xem_giay_3d.dart';
 
 /// Màn hình `PICK` — Hero showcase nền tối giống video gốc (00:02–00:05):
 /// - **Desktop (`>= 900px`)**: bố cục 2 cột (chữ condensed nghiêng + nút vuông trái,
@@ -14,13 +13,9 @@ class PickScreen extends StatefulWidget {
   const PickScreen({
     super.key,
     required this.onShopShoe,
-    this.initialShoes,
   });
 
   final ValueChanged<ShoeModel> onShopShoe;
-
-  /// Cho phép truyền danh sách giả lập khi chạy widget test.
-  final List<ShoeModel>? initialShoes;
 
   @override
   State<PickScreen> createState() => _PickScreenState();
@@ -46,14 +41,8 @@ class _PickScreenState extends State<PickScreen>
     _haloController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2600),
-    );
-    if (!isFootshopTestEnv) {
-      _haloController.repeat(reverse: true);
-    }
-
-    if (widget.initialShoes == null) {
-      _shoesFuture = FootshopDbHelper.instance.getShoes(featuredOnly: true);
-    }
+    )..repeat(reverse: true);
+    _shoesFuture = FootshopDbHelper.instance.getShoes(featuredOnly: true);
   }
 
   @override
@@ -79,9 +68,6 @@ class _PickScreenState extends State<PickScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (widget.initialShoes != null) {
-      return _buildContent(widget.initialShoes!);
-    }
     return FutureBuilder<List<ShoeModel>>(
       future: _shoesFuture,
       builder: (context, snapshot) {
@@ -95,7 +81,7 @@ class _PickScreenState extends State<PickScreen>
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'Failed to load featured shoes:\n${snapshot.error}',
+                'Không tải được giày nổi bật:\n${snapshot.error}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70),
               ),
@@ -142,8 +128,8 @@ class _PickScreenState extends State<PickScreen>
             style: AppTheme.displayStyle(
               fontSize: size,
               color: Color.lerp(accent, Colors.white, 0.20)!,
-              height: 0.90,
-              letterSpacing: -1.8,
+              height: 1.04,
+              letterSpacing: -1.4,
             ),
           ),
         ],
@@ -153,7 +139,7 @@ class _PickScreenState extends State<PickScreen>
 
   Widget _buildCtaRow(ShoeModel activeShoe, Color accent, Color ctaFg) {
     final label =
-        'Shop ${activeShoe.shortName[0]}${activeShoe.shortName.substring(1).toLowerCase()}';
+        'Xem ${activeShoe.shortName[0]}${activeShoe.shortName.substring(1).toLowerCase()}';
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -200,7 +186,7 @@ class _PickScreenState extends State<PickScreen>
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          tooltip: 'Previous shoe',
+          tooltip: 'Giày trước',
           visualDensity: VisualDensity.compact,
           onPressed: safeIndex > 0
               ? () => _jumpTo(safeIndex - 1, shoes.length)
@@ -241,7 +227,7 @@ class _PickScreenState extends State<PickScreen>
           }),
         ),
         IconButton(
-          tooltip: 'Next shoe',
+          tooltip: 'Giày tiếp theo',
           visualDensity: VisualDensity.compact,
           onPressed: safeIndex < shoes.length - 1
               ? () => _jumpTo(safeIndex + 1, shoes.length)
@@ -260,7 +246,7 @@ class _PickScreenState extends State<PickScreen>
     if (shoes.isEmpty) {
       return const Center(
         child: Text(
-          'No featured shoes found in SQLite.',
+          'Không có giày nổi bật trong dữ liệu.',
           style: TextStyle(color: Colors.white70),
         ),
       );
@@ -610,7 +596,7 @@ class _PickHeroSlide extends StatelessWidget {
                     ),
                   ),
 
-                  // Đôi giày thuần 3D xoay 360° (không vẽ ảnh 2D)
+                  // Đôi giày thuần 3D xoay 360° 
                   SizedBox(
                     width: shoeWidth,
                     height: shoeWidth * 0.84,

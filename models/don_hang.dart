@@ -45,13 +45,36 @@ class OrderItemModel {
   }
 }
 
+/// Trạng thái xử lý đơn hàng lưu trong cột `orders.status`.
+class OrderStatus {
+  OrderStatus._();
+
+  static const String awaitingVerification = 'AWAITING_VERIFICATION';
+  static const String confirmed = 'CONFIRMED';
+  static const String cancelled = 'CANCELLED';
+
+  static String label(String status) {
+    return switch (status) {
+      awaitingVerification => 'Chờ xác nhận chuyển khoản',
+      confirmed => 'Đã xác nhận',
+      cancelled => 'Đã hủy',
+      _ => status,
+    };
+  }
+}
+
 /// Model đại diện cho 1 đơn hàng đã đặt (bảng `orders`).
 class OrderModel {
   const OrderModel({
     this.id,
     required this.totalAmount,
     required this.itemCount,
-    this.status = 'CONFIRMED',
+    this.customerName = '',
+    this.customerPhone = '',
+    this.shippingAddress = '',
+    this.note = '',
+    this.paymentMethod = 'BANK_TRANSFER',
+    this.status = OrderStatus.awaitingVerification,
     required this.createdAt,
     this.items = const [],
   });
@@ -59,9 +82,17 @@ class OrderModel {
   final int? id;
   final int totalAmount;
   final int itemCount;
+  final String customerName;
+  final String customerPhone;
+  final String shippingAddress;
+  final String note;
+  final String paymentMethod;
   final String status;
   final DateTime createdAt;
   final List<OrderItemModel> items;
+
+  /// Nội dung chuyển khoản gợi ý gắn với mã đơn hàng.
+  String get transferMemo => id == null ? 'FOOTSHOP' : 'FOOTSHOP #$id';
 
   factory OrderModel.fromMap(
     Map<String, Object?> map, {
@@ -71,7 +102,12 @@ class OrderModel {
       id: map['id'] as int?,
       totalAmount: map['total_amount'] as int,
       itemCount: map['item_count'] as int,
-      status: map['status'] as String? ?? 'CONFIRMED',
+      customerName: map['customer_name'] as String? ?? '',
+      customerPhone: map['customer_phone'] as String? ?? '',
+      shippingAddress: map['shipping_address'] as String? ?? '',
+      note: map['note'] as String? ?? '',
+      paymentMethod: map['payment_method'] as String? ?? 'BANK_TRANSFER',
+      status: map['status'] as String? ?? OrderStatus.awaitingVerification,
       createdAt: DateTime.parse(map['created_at'] as String),
       items: items,
     );
@@ -82,6 +118,11 @@ class OrderModel {
       if (id != null) 'id': id,
       'total_amount': totalAmount,
       'item_count': itemCount,
+      'customer_name': customerName,
+      'customer_phone': customerPhone,
+      'shipping_address': shippingAddress,
+      'note': note,
+      'payment_method': paymentMethod,
       'status': status,
       'created_at': createdAt.toIso8601String(),
     };

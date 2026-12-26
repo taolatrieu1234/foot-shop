@@ -27,11 +27,6 @@ class FloatingMotion extends StatefulWidget {
   State<FloatingMotion> createState() => _FloatingMotionState();
 }
 
-/// Kiểm tra có đang chạy trong môi trường `flutter test` hay không để tránh
-/// vòng lặp animation vô hạn làm timeout `tester.pumpAndSettle()`.
-bool get isFootshopTestEnv =>
-    WidgetsBinding.instance.runtimeType.toString().contains('Test');
-
 class _FloatingMotionState extends State<FloatingMotion>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
@@ -40,7 +35,7 @@ class _FloatingMotionState extends State<FloatingMotion>
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: widget.duration);
-    if (widget.enabled && !isFootshopTestEnv) {
+    if (widget.enabled) {
       _controller.repeat();
     }
   }
@@ -49,7 +44,7 @@ class _FloatingMotionState extends State<FloatingMotion>
   void didUpdateWidget(covariant FloatingMotion oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.enabled != oldWidget.enabled) {
-      if (widget.enabled && !isFootshopTestEnv) {
+      if (widget.enabled) {
         _controller.repeat();
       } else {
         _controller.stop();
@@ -289,7 +284,6 @@ class ShoeboxDropOverlay {
     required Color accentColor,
     String boxModelPath = defaultBoxModelPath,
   }) async {
-    if (isFootshopTestEnv) return;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
 
@@ -504,7 +498,7 @@ class _ShoeboxDropAnimationState extends State<_ShoeboxDropAnimation>
                                 borderRadius: BorderRadius.circular(99),
                               ),
                               child: Text(
-                                '${widget.shoeName.toUpperCase()} · IN THE BOX',
+                                '${widget.shoeName.toUpperCase()} · ĐÃ VÀO HỘP',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 9.5,

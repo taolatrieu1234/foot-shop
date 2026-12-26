@@ -2,10 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../database/footshop_db_helper.dart';
-import '../models/story_model.dart';
-import '../theme/app_theme.dart';
-import '../widgets/footshop_motion.dart';
+import '../database/co_so_du_lieu.dart';
+import '../models/meo_hay.dart';
+import '../theme/giao_dien_chung.dart';
 
 /// Màn hình `STORIES` — Thẻ ghi chú mẹo chăm sóc giày:
 /// - Nền trắng tinh, tiêu đề `Shoe notes` ghim góc trên trái.
@@ -15,13 +14,7 @@ import '../widgets/footshop_motion.dart';
 /// - Chạm vào thẻ hoặc bấm `Read the back` sẽ **lật thẻ 3D tại chỗ** (`rotationY`)
 ///   sang mặt sau nền pastel (2 cột chữ trên Desktop, 1 cột trên Mobile).
 class StoriesScreen extends StatefulWidget {
-  const StoriesScreen({
-    super.key,
-    this.initialStories,
-  });
-
-  /// Cho phép truyền danh sách giả lập khi chạy widget test.
-  final List<StoryModel>? initialStories;
+  const StoriesScreen({super.key});
 
   @override
   State<StoriesScreen> createState() => _StoriesScreenState();
@@ -55,19 +48,12 @@ class _StoriesScreenState extends State<StoriesScreen>
     _enterController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 680),
-      value: isFootshopTestEnv ? 1.0 : 0.0,
-    );
+    )..forward();
     _flipController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 520),
     );
-
-    if (!isFootshopTestEnv) {
-      _enterController.forward();
-    }
-    if (widget.initialStories == null) {
-      _storiesFuture = FootshopDbHelper.instance.getStories();
-    }
+    _storiesFuture = FootshopDbHelper.instance.getStories();
   }
 
   @override
@@ -105,9 +91,6 @@ class _StoriesScreenState extends State<StoriesScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (widget.initialStories != null) {
-      return _buildContent(widget.initialStories!);
-    }
     return FutureBuilder<List<StoryModel>>(
       future: _storiesFuture,
       builder: (context, snapshot) {
@@ -119,7 +102,7 @@ class _StoriesScreenState extends State<StoriesScreen>
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'Failed to load stories:\n${snapshot.error}',
+                'Không tải được mẹo hay:\n${snapshot.error}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppTheme.inkSecondary),
               ),
@@ -135,7 +118,7 @@ class _StoriesScreenState extends State<StoriesScreen>
     if (stories.isEmpty) {
       return const Center(
         child: Text(
-          'No stories found.',
+          'Chưa có bài viết nào.',
           style: TextStyle(color: AppTheme.inkSecondary),
         ),
       );
@@ -164,17 +147,17 @@ class _StoriesScreenState extends State<StoriesScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Shoe notes',
+                    'Mẹo hay về giày',
                     style: AppTheme.displayStyle(
-                      fontSize: isDesktop ? 40 : 30,
+                      fontSize: isDesktop ? 38 : 28,
                       color: AppTheme.inkPrimary,
-                      letterSpacing: -1.0,
-                      height: 0.96,
+                      letterSpacing: -0.6,
+                      height: 1.08,
                     ),
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Swipe through real tips. Flip any card to read the note behind it.',
+                    'Vuốt để xem từng mẹo. Chạm vào thẻ để lật mặt sau đọc chi tiết.',
                     style: TextStyle(
                       fontSize: 13,
                       color: AppTheme.inkSecondary,
@@ -280,7 +263,7 @@ class _StoriesScreenState extends State<StoriesScreen>
                 children: [
                   // Mũi tên + chấm chỉ báo bên trái
                   IconButton(
-                    tooltip: 'Previous story',
+                    tooltip: 'Mẹo trước',
                     visualDensity: VisualDensity.compact,
                     onPressed: safeIdx > 0
                         ? () => _jumpTo(safeIdx - 1, stories.length)
@@ -316,7 +299,7 @@ class _StoriesScreenState extends State<StoriesScreen>
                     }),
                   ),
                   IconButton(
-                    tooltip: 'Next story',
+                    tooltip: 'Mẹo tiếp theo',
                     visualDensity: VisualDensity.compact,
                     onPressed: safeIdx < stories.length - 1
                         ? () => _jumpTo(safeIdx + 1, stories.length)
@@ -350,7 +333,7 @@ class _StoriesScreenState extends State<StoriesScreen>
                       size: 16,
                     ),
                     label: Text(
-                      _isFlipped ? 'See the photo' : 'Read the back',
+                      _isFlipped ? 'Xem ảnh' : 'Đọc mặt sau',
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
@@ -574,7 +557,7 @@ class _StoryTextFace extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'NOTE #0${story.sortOrder}',
+                                'MẸO #0${story.sortOrder}',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w900,
@@ -640,7 +623,7 @@ class _StoryTextFace extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'NOTE #0${story.sortOrder}',
+                          'MẸO #0${story.sortOrder}',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w900,

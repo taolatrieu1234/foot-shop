@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/giao_dien_chung.dart';
 
 /// Menu ngăn kéo chuyển giữa 4 trang chính (`PICK`, `LINE`, `BALL`, `STORIES`).
 /// Đã loại bỏ `WALK`, `LOOK`, `PORTRAITS`, và `ROOST`.
@@ -9,10 +9,14 @@ class NavDrawer extends StatelessWidget {
     super.key,
     required this.currentPage,
     required this.onSelectPage,
+    this.onLookupOrderTap,
+    this.onAdminTap,
   });
 
   final FootshopPage currentPage;
   final ValueChanged<FootshopPage> onSelectPage;
+  final VoidCallback? onLookupOrderTap;
+  final VoidCallback? onAdminTap;
 
   IconData _iconFor(FootshopPage page) {
     return switch (page) {
@@ -62,8 +66,45 @@ class NavDrawer extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (onLookupOrderTap != null)
+                    IconButton(
+                      tooltip: 'Tra cứu đơn hàng',
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        onLookupOrderTap!();
+                      },
+                      icon: const Icon(
+                        Icons.receipt_long_outlined,
+                        color: AppTheme.inkPrimary,
+                      ),
+                    ),
+                  if (onAdminTap != null)
+                    IconButton(
+                      key: const Key('drawer_admin_button'),
+                      tooltip: 'Đăng nhập Admin',
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        onAdminTap!();
+                      },
+                      icon: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppTheme.inkPrimary.withValues(alpha: 0.55),
+                            width: 1.4,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.person_outline_rounded,
+                          size: 18,
+                          color: AppTheme.inkPrimary,
+                        ),
+                      ),
+                    ),
                   IconButton(
-                    tooltip: 'Close menu',
+                    tooltip: 'Đóng menu',
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -129,7 +170,7 @@ class NavDrawer extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.all(16),
               child: Text(
-                '4 pages · Local SQLite · 3D Showcase',
+                '4 trang · SQLite cục bộ · Xem 3D',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 11,

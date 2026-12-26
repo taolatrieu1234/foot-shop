@@ -3,14 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 
-import 'footshop_motion.dart';
-
 /// Đĩa xoay 3D lơ lửng (`assets/models/stage/line_disc.glb`) dùng cho trang `LINE`:
 /// - Tự động chạy vòng lặp **`Disc_Idle`** (xoay 360° + nhấp nhô + lắc nghiêng UFO).
 /// - Khi [swipeToken] tăng → phát **`Disc_SwipeIn`** (~1.0s) rồi quay về `Disc_Idle`.
 /// - Khi [bounceToken] tăng → phát **`Disc_Bounce`** (~0.83s) rồi quay về `Disc_Idle`.
-/// - Trong `flutter test` (`isFootshopTestEnv`) hoặc khi lỗi tải, giữ vùng trống sạch
-///   (không còn đĩa 2.5D cũ).
+/// - Khi lỗi tải, giữ vùng trống sạch (không còn đĩa 2.5D cũ).
 class LineDisc3DViewer extends StatefulWidget {
   const LineDisc3DViewer({
     super.key,
@@ -72,7 +69,7 @@ class _LineDisc3DViewerState extends State<LineDisc3DViewer> {
 
   @override
   Widget build(BuildContext context) {
-    if (isFootshopTestEnv || _hasError) {
+    if (_hasError) {
       return SizedBox(width: widget.width, height: widget.height);
     }
 

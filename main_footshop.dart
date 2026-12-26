@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
 
-import 'controllers/cart_controller.dart';
-import 'database/footshop_db_helper.dart';
-import 'models/shoe_model.dart';
-import 'screens/ball_screen.dart';
-import 'screens/line_screen.dart';
-import 'screens/pick_screen.dart';
-import 'screens/stories_screen.dart';
-import 'theme/app_theme.dart';
-import 'widgets/bag_bottom_sheet.dart';
-import 'widgets/footshop_app_bar.dart';
-import 'widgets/footshop_motion.dart';
-import 'widgets/nav_drawer.dart';
-import 'widgets/shoe_quick_sheet.dart';
+import 'controllers/quan_ly_gio_hang.dart';
+import 'database/co_so_du_lieu.dart';
+import 'models/giay.dart';
+import 'screens/trang_quan_tri.dart';
+import 'screens/trang_danh_muc.dart';
+import 'screens/trang_dong_giay.dart';
+import 'screens/trang_noi_bat.dart';
+import 'screens/trang_meo_hay.dart';
+import 'theme/giao_dien_chung.dart';
+import 'widgets/hop_dang_nhap_admin.dart';
+import 'widgets/gio_hang.dart';
+import 'widgets/thanh_dieu_huong.dart';
+import 'widgets/hieu_ung_va_logo.dart';
+import 'widgets/menu_ben.dart';
+import 'widgets/tra_cuu_don.dart';
+import 'widgets/xem_nhanh_giay.dart';
 
-/// Điểm vào (Entry point) riêng của ứng dụng FOOTSHOP / ROOST.
-///
-/// Chạy bằng: `flutter run -t lib/footshop/main_footshop.dart`
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   FootshopDbHelper.ensurePlatformInitialized();
@@ -24,32 +25,24 @@ void main() {
 }
 
 class FootshopApp extends StatefulWidget {
-  const FootshopApp({super.key, this.cartController});
-
-  /// Cho phép truyền controller giả/riêng khi viết widget test.
-  final CartController? cartController;
+  const FootshopApp({super.key});
 
   @override
   State<FootshopApp> createState() => _FootshopAppState();
 }
 
 class _FootshopAppState extends State<FootshopApp> {
-  late final CartController _cartController;
-  late final bool _ownsController;
+  final CartController _cartController = CartController();
 
   @override
   void initState() {
     super.initState();
-    _ownsController = widget.cartController == null;
-    _cartController = widget.cartController ?? CartController();
     _cartController.loadCart();
   }
 
   @override
   void dispose() {
-    if (_ownsController) {
-      _cartController.dispose();
-    }
+    _cartController.dispose();
     super.dispose();
   }
 
@@ -82,6 +75,7 @@ class _FootshopShellScreenState extends State<FootshopShellScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   FootshopPage _currentPage = FootshopPage.pick;
   String _ballCategory = 'All';
+  int _dataVersion = 0;
 
   void _goToPage(FootshopPage page) {
     if (_currentPage == page) return;
@@ -93,6 +87,25 @@ class _FootshopShellScreenState extends State<FootshopShellScreen> {
       _ballCategory = category;
       _currentPage = FootshopPage.ball;
     });
+  }
+
+  void _openOrderLookup() {
+    OrderLookupDialog.show(context);
+  }
+
+  Future<void> _openAdminLogin() async {
+    final ok = await AdminLoginDialog.show(context);
+    if (!ok || !mounted) return;
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const AdminScreen()),
+    );
+    if (!mounted) return;
+
+    // Làm mới dữ liệu cửa hàng & giỏ hàng sau khi rời màn Admin.
+    await widget.cartController.loadCart();
+    if (!mounted) return;
+    setState(() => _dataVersion++);
   }
 
   void _openBag() {
@@ -136,9 +149,9 @@ class _FootshopShellScreenState extends State<FootshopShellScreen> {
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppTheme.inkPrimary,
           duration: const Duration(milliseconds: 1800),
-          content: Text('Added ${shoe.name} (Size $size) to bag.'),
+          content: Text('Đã thêm ${shoe.name} (Size $size) vào giỏ hàng.'),
           action: SnackBarAction(
-            label: 'VIEW BAG',
+            label: 'XEM GIỎ',
             textColor: Colors.amberAccent,
             onPressed: _openBag,
           ),
@@ -149,17 +162,17 @@ class _FootshopShellScreenState extends State<FootshopShellScreen> {
   Widget _buildBody() {
     return switch (_currentPage) {
       FootshopPage.pick => PickScreen(
-          key: const ValueKey('page_pick'),
+          key: ValueKey('page_pick_$_dataVersion'),
           onShopShoe: _openQuickSheet,
         ),
       FootshopPage.line => LineScreen(
-          key: const ValueKey('page_line'),
+          key: ValueKey('page_line_$_dataVersion'),
           onViewDetails: _openQuickSheet,
           onQuickAdd: _quickAddDefaultSize,
           onQuickAddWithSize: _quickAddDefaultSize,
         ),
       FootshopPage.ball => BallScreen(
-          key: const ValueKey('page_ball'),
+          key: ValueKey('page_ball_$_dataVersion'),
           initialCategory: _ballCategory,
           onSelectShoe: _openQuickSheet,
           onQuickAdd: _quickAddDefaultSize,
@@ -192,6 +205,8 @@ class _FootshopShellScreenState extends State<FootshopShellScreen> {
         currentPage: _currentPage,
         onSelectPage: _goToPage,
         onLogoTap: () => _goToPage(FootshopPage.pick),
+        onLookupOrderTap: _openOrderLookup,
+        onAdminTap: _openAdminLogin,
         onBagTap: _openBag,
         onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer(),
       ),
@@ -200,6 +215,8 @@ class _FootshopShellScreenState extends State<FootshopShellScreen> {
           : NavDrawer(
               currentPage: _currentPage,
               onSelectPage: _goToPage,
+              onLookupOrderTap: _openOrderLookup,
+              onAdminTap: _openAdminLogin,
             ),
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),

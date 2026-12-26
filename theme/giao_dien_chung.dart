@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 ///
 /// Đã loại bỏ `WALK`, `LOOK`, `PORTRAITS`, và `ROOST`.
 enum FootshopPage {
-  pick('PICK', 'Featured showcase'),
-  line('LINE', 'Horizontal collection'),
-  ball('BALL', 'Catalog & filters'),
-  stories('STORIES', 'Shoe notes & tips');
+  pick('NỔI BẬT', 'Sản phẩm nổi bật'),
+  line('DÒNG GIÀY', 'Lướt ngang xem mẫu'),
+  ball('DANH MỤC', 'Tìm kiếm & lọc'),
+  stories('MẸO HAY', 'Ghi chú & chăm giày');
 
   const FootshopPage(this.label, this.subtitle);
   final String label;
@@ -35,6 +35,17 @@ class AppTheme {
 
   static bool isDesktop(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= desktopBreakpoint;
+
+  /// Nhãn tiếng Việt hiển thị cho các giá trị phân loại lưu trong SQLite.
+  static String categoryLabel(String category) {
+    return switch (category) {
+      'All' => 'Tất cả',
+      'High' => 'Cổ cao',
+      'Low' => 'Cổ thấp',
+      'Boots' => 'Bốt',
+      _ => category,
+    };
+  }
 
   /// Kiểu chữ condensed đậm nghiêng đồng bộ phong cách tạp chí streetwear trong video gốc.
   static TextStyle displayStyle({
@@ -77,8 +88,8 @@ class AppTheme {
     return fallback;
   }
 
-  /// Định dạng giá nguyên kiểu sneaker editorial (vd: `13999` -> `'₹13,999'`).
-  static String formatPrice(int amount, {String currencySymbol = '₹'}) {
+  /// Định dạng giá nguyên phân cách hàng nghìn (vd: `13999` -> `'13,999'`).
+  static String formatPrice(int amount, {String currencySymbol = ''}) {
     final digits = amount.abs().toString();
     final buffer = StringBuffer();
     for (var i = 0; i < digits.length; i++) {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/cart_controller.dart';
-import '../theme/app_theme.dart';
-import 'footshop_motion.dart';
+import '../controllers/quan_ly_gio_hang.dart';
+import '../theme/giao_dien_chung.dart';
+import 'hieu_ung_va_logo.dart';
 
 /// Thanh điều hướng trên cùng theo đúng phong cách video gốc (00:02–00:53):
 /// - **Desktop (`>= 900px`)**: 1 hàng duy nhất — Logo `FOOTSHOP` trái, 5 tab
@@ -17,6 +17,8 @@ class FootshopAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onLogoTap,
     required this.onBagTap,
     required this.onMenuTap,
+    this.onLookupOrderTap,
+    this.onAdminTap,
     this.isDesktop = false,
     this.birdColor = AppTheme.accentCrimson,
     this.currentPage,
@@ -30,6 +32,8 @@ class FootshopAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onLogoTap;
   final VoidCallback onBagTap;
   final VoidCallback onMenuTap;
+  final VoidCallback? onLookupOrderTap;
+  final VoidCallback? onAdminTap;
   final FootshopPage? currentPage;
   final ValueChanged<FootshopPage>? onSelectPage;
 
@@ -69,7 +73,11 @@ class FootshopAppBar extends StatelessWidget implements PreferredSizeWidget {
           // Đường dây mảnh hơi võng ngang suốt dưới các tab giống video gốc
           Positioned(
             left: 112,
-            right: 76,
+            right: (onAdminTap != null && onLookupOrderTap != null)
+                ? 162
+                : (onAdminTap != null || onLookupOrderTap != null)
+                    ? 118
+                    : 76,
             bottom: 10,
             height: 16,
             child: IgnorePointer(
@@ -160,7 +168,22 @@ class FootshopAppBar extends StatelessWidget implements PreferredSizeWidget {
                         ),
                 ),
 
-                // Icon giỏ hàng (không hiện menu hamburger trên Desktop)
+                // Tra cứu đơn hàng + avatar Admin + icon giỏ hàng (không hiện menu hamburger trên Desktop)
+                if (onLookupOrderTap != null)
+                  IconButton(
+                    key: const Key('footshop_lookup_order_button'),
+                    tooltip: 'Tra cứu đơn hàng',
+                    onPressed: onLookupOrderTap,
+                    icon: Icon(
+                      Icons.receipt_long_outlined,
+                      size: 22,
+                      color: fgColor,
+                    ),
+                  ),
+                if (onAdminTap != null) ...[
+                  _AdminAvatarButton(fgColor: fgColor, onTap: onAdminTap!),
+                  const SizedBox(width: 4),
+                ],
                 _BagIconButton(
                   cartController: cartController,
                   bgColor: bgColor,
@@ -202,6 +225,18 @@ class FootshopAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
                 const Spacer(),
+                if (onLookupOrderTap != null)
+                  IconButton(
+                    tooltip: 'Tra cứu đơn hàng',
+                    onPressed: onLookupOrderTap,
+                    icon: Icon(
+                      Icons.receipt_long_outlined,
+                      size: 22,
+                      color: fgColor,
+                    ),
+                  ),
+                if (onAdminTap != null)
+                  _AdminAvatarButton(fgColor: fgColor, onTap: onAdminTap!),
                 _BagIconButton(
                   cartController: cartController,
                   bgColor: bgColor,
@@ -322,6 +357,37 @@ class _EditorialTabButton extends StatelessWidget {
   }
 }
 
+class _AdminAvatarButton extends StatelessWidget {
+  const _AdminAvatarButton({
+    required this.fgColor,
+    required this.onTap,
+  });
+
+  final Color fgColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      key: const Key('footshop_admin_button'),
+      tooltip: 'Đăng nhập Admin',
+      onPressed: onTap,
+      icon: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: fgColor.withValues(alpha: 0.55),
+            width: 1.4,
+          ),
+        ),
+        child: Icon(Icons.person_outline_rounded, size: 17, color: fgColor),
+      ),
+    );
+  }
+}
+
 class _BagIconButton extends StatelessWidget {
   const _BagIconButton({
     required this.cartController,
@@ -343,7 +409,7 @@ class _BagIconButton extends StatelessWidget {
         final count = cartController.totalItems;
         return IconButton(
           key: const Key('footshop_bag_button'),
-          tooltip: 'In the bag',
+          tooltip: 'Giỏ hàng',
           onPressed: onTap,
           icon: Stack(
             clipBehavior: Clip.none,
